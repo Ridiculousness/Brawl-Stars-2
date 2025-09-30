@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brawl Stars 2D</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        #game-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        /* Screen Styles */
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Home Screen */
+        #home-screen {
+            background: radial-gradient(circle, #0f3460 0%, #1a1a2e 100%);
+        }
+
+        .logo {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 10px #e94560, 0 0 20px #e94560;
+            color: white;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .menu-btn {
+            padding: 1rem 2rem;
+            font-size: 1.5rem;
+            background: linear-gradient(45deg, #e94560, #ff6b95);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 5px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(233, 69, 96, 0.6);
+        }
+
+        /* Characters Screen */
+        #characters-screen {
+            background: radial-gradient(circle, #0f3460 0%, #1a1a2e 100%);
+        }
+
+        .characters-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            max-width: 800px;
+            margin-top: 2rem;
+        }
+
+        .character-card {
+            width: 150px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            cursor: pointer;
+            transition: transform 0.3s, background 0.3s;
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+        }
+
+        .character-card:hover {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .character-card.selected {
+            border: 2px solid #e94560;
+            box-shadow: 0 0 15px #e94560;
+        }
+
+        .character-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+
+        .shelly-icon {
+            background: linear-gradient(45deg, #e94560, #ff6b95);
+        }
+
+        .colt-icon {
+            background: linear-gradient(45deg, #3498db, #2ecc71);
+        }
+
+        .bull-icon {
+            background: linear-gradient(45deg, #e67e22, #e74c3c);
+        }
+
+        .jessie-icon {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+        }
+
+        .brock-icon {
+            background: linear-gradient(45deg, #f1c40f, #f39c12);
+        }
+
+        .spike-icon {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+        }
+
+        .character-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .character-description {
+            font-size: 0.8rem;
+            text-align: center;
+            color: #ccc;
+        }
+
+        .ability-info {
+            font-size: 0.7rem;
+            text-align: center;
+            color: #ffcc00;
+            margin-top: 0.3rem;
+        }
+
+        /* Shop Screen */
+        #shop-screen {
+            background: radial-gradient(circle, #0f3460 0%, #1a1a2e 100%);
+        }
+
+        .shop-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            max-width: 800px;
+            margin-top: 2rem;
+        }
+
+        .shop-item {
+            width: 150px;
+            height: 180px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .item-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #533483, #8a2be2);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .item-name {
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-price {
+            font-size: 0.9rem;
+            color: gold;
+            margin-bottom: 0.5rem;
+        }
+
+        .buy-btn {
+            padding: 0.5rem 1rem;
+            background: linear-gradient(45deg, #533483, #8a2be2);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .buy-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .buy-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Game Screen */
+        #game-screen {
+            background: #0a0a1a;
+        }
+
+        #game-canvas {
+            border: 2px solid #e94560;
+            border-radius: 10px;
+            background: #1a1a2e;
+            cursor: crosshair;
+        }
+
+        .game-ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .game-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(233, 69, 96, 0.7);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* Ability UI */
+        .ability-ui {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+        }
+
+        .ability-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid #e94560;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .ability-btn:hover {
+            background: rgba(233, 69, 96, 0.3);
+        }
+
+        .ability-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .ability-key {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .ability-cooldown {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .ability-cooldown.active {
+            opacity: 1;
+        }
+
+        /* Back Button */
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Currency Display */
+        .currency {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .coins {
+            color: gold;
+            font-weight: bold;
+        }
+
+        .gems {
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        /* Aiming line */
+        #aim-line {
+            position: absolute;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(233, 69, 96, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            z-index: 100;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .notification.show {
+            opacity: 1;
+        }
+
+        /* Ability Effects */
+        .ability-effect {
+            position: absolute;
+            pointer-events: none;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Home Screen -->
+        <div id="home-screen" class="screen">
+            <div class="logo">BRAWL STARS</div>
+            <div class="menu-buttons">
+                <button class="menu-btn" id="start-btn">START</button>
+                <button class="menu-btn" id="characters-btn">CHARACTERS</button>
+                <button class="menu-btn" id="shop-btn">SHOP</button>
+            </div>
+        </div>
+
+        <!-- Characters Screen -->
+        <div id="characters-screen" class="screen hidden">
+            <h1>SELECT YOUR BRAWLER</h1>
+            <div class="characters-container">
+                <div class="character-card" data-character="shelly">
+                    <div class="character-icon shelly-icon">S</div>
+                    <div class="character-name">Shelly</div>
+                    <div class="character-description">Close-range specialist with a scattergun</div>
+                    <div class="ability-info">Ability: Super Shot (Q)</div>
+                </div>
+                <div class="character-card" data-character="colt">
+                    <div class="character-icon colt-icon">C</div>
+                    <div class="character-name">Colt</div>
+                    <div class="character-description">Fast-shooting gunslinger with dual pistols</div>
+                    <div class="ability-info">Ability: Rapid Fire (Q)</div>
+                </div>
+                <div class="character-card" data-character="bull">
+                    <div class="character-icon bull-icon">B</div>
+                    <div class="character-name">Bull</div>
+                    <div class="character-description">Tough brawler with a shotgun and charge ability</div>
+                    <div class="ability-info">Ability: Bull Charge (Q)</div>
+                </div>
+                <div class="character-card" data-character="jessie">
+                    <div class="character-icon jessie-icon">J</div>
+                    <div class="character-name">Jessie</div>
+                    <div class="character-description">Engineer who deploys a turret</div>
+                    <div class="ability-info">Ability: Deploy Turret (Q)</div>
+                </div>
+                <div class="character-card" data-character="brock">
+                    <div class="character-icon brock-icon">R</div>
+                    <div class="character-name">Brock</div>
+                    <div class="character-description">Rocket launcher expert with long range</div>
+                    <div class="ability-info">Ability: Rocket Barrage (Q)</div>
+                </div>
+                <div class="character-card" data-character="spike">
+                    <div class="character-icon spike-icon">P</div>
+                    <div class="character-name">Spike</div>
+                    <div class="character-description">Cactus that throws spiky balls</div>
+                    <div class="ability-info">Ability: Spike Storm (Q)</div>
+                </div>
+            </div>
+            <button class="back-btn" id="characters-back">BACK</button>
+        </div>
+
+        <!-- Shop Screen -->
+        <div id="shop-screen" class="screen hidden">
+            <h1>SHOP</h1>
+            <div class="shop-container">
+                <div class="shop-item">
+                    <div class="item-icon">⚡</div>
+                    <div class="item-name">Power Points</div>
+                    <div class="item-price">20 Coins</div>
+                    <button class="buy-btn" data-item="power-points" data-price="20" data-currency="coins">BUY</button>
+                </div>
+                <div class="shop-item">
+                    <div class="item-icon">⭐</div>
+                    <div class="item-name">Star Power</div>
+                    <div class="item-price">2000 Coins</div>
+                    <button class="buy-btn" data-item="star-power" data-price="2000" data-currency="coins">BUY</button>
+                </div>
+                <div class="shop-item">
+                    <div class="item-icon">🛡️</div>
+                    <div class="item-name">Gadget</div>
+                    <div class="item-price">500 Coins</div>
+                    <button class="buy-btn" data-item="gadget" data-price="500" data-currency="coins">BUY</button>
+                </div>
+                <div class="shop-item">
+                    <div class="item-icon">💰</div>
+                    <div class="item-name">Coin Doubler</div>
+                    <div class="item-price">10 Gems</div>
+                    <button class="buy-btn" data-item="coin-doubler" data-price="10" data-currency="gems">BUY</button>
+                </div>
+                <div class="shop-item">
+                    <div class="item-icon">🎒</div>
+                    <div class="item-name">Big Box</div>
+                    <div class="item-price">30 Gems</div>
+                    <button class="buy-btn" data-item="big-box" data-price="30" data-currency="gems">BUY</button>
+                </div>
+                <div class="shop-item">
+                    <div class="item-icon">📦</div>
+                    <div class="item-name">Mega Box</div>
+                    <div class="item-price">80 Gems</div>
+                    <button class="buy-btn" data-item="mega-box" data-price="80" data-currency="gems">BUY</button>
+                </div>
+            </div>
+            <button class="back-btn" id="shop-back">BACK</button>
+            <div class="currency">
+                <div class="coins">Coins: <span id="coins-display">1500</span></div>
+                <div class="gems">Gems: <span id="gems-display">50</span></div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen hidden">
+            <canvas id="game-canvas" width="800" height="600"></canvas>
+            <div class="game-ui">
+                <button class="game-btn" id="pause-btn">PAUSE</button>
+                <button class="game-btn" id="quit-btn">QUIT</button>
+            </div>
+            <div class="ability-ui">
+                <div class="ability-btn" id="ability-btn">
+                    <div class="ability-key">Q</div>
+                    <div class="ability-name">Ability</div>
+                    <div class="ability-cooldown" id="ability-cooldown"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aim Line -->
+        <div id="aim-line" class="hidden"></div>
+
+        <!-- Notification -->
+        <div id="notification" class="notification"></div>
+    </div>
+
+    <script>
+        // Game state
+        const gameState = {
+            currentScreen: 'home',
+            selectedCharacter: 'shelly',
+            coins: 1500,
+            gems: 50,
+            ownedItems: {
+                'power-points': 0,
+                'star-power': 0,
+                'gadget': 0,
+                'coin-doubler': 0,
+                'big-box': 0,
+                'mega-box': 0
+            }
+        };
+
+        // Character abilities configuration
+        const characterAbilities = {
+            shelly: {
+                name: "Super Shot",
+                key: "q",
+                cooldown: 5000,
+                description: "Fires a powerful spread of bullets in a cone",
+                execute: function() {
+                    // Create multiple bullets in a cone pattern
+                    for (let i = -2; i <= 2; i++) {
+                        const angle = Math.atan2(mouse.y - player.y, mouse.x - player.x) + (i * 0.2);
+                        bullets.push({
+                            x: player.x,
+                            y: player.y,
+                            dx: Math.cos(angle) * 12,
+                            dy: Math.sin(angle) * 12,
+                            color: '#ff6b95',
+                            damage: 15,
+                            isPlayer: true,
+                            size: 8
+                        });
+                    }
+                    createAbilityEffect(player.x, player.y, 'shelly');
+                }
+            },
+            colt: {
+                name: "Rapid Fire",
+                key: "q",
+                cooldown: 4000,
+                description: "Rapidly fires multiple bullets in quick succession",
+                execute: function() {
+                    const angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+                    
+                    // Create a burst of bullets
+                    for (let i = 0; i < 5; i++) {
+                        setTimeout(() => {
+                            bullets.push({
+                                x: player.x,
+                                y: player.y,
+                                dx: Math.cos(angle) * 15,
+                                dy: Math.sin(angle) * 15,
+                                color: '#2ecc71',
+                                damage: 8,
+                                isPlayer: true
+                            });
+                        }, i * 100);
+                    }
+                    createAbilityEffect(player.x, player.y, 'colt');
+                }
+            },
+            bull: {
+                name: "Bull Charge",
+                key: "q",
+                cooldown: 6000,
+                description: "Charges forward, damaging and pushing enemies",
+                execute: function() {
+                    // Set player to charge state
+                    player.charging = true;
+                    player.chargeSpeed = 15;
+                    player.chargeDirection = {
+                        x: Math.cos(Math.atan2(mouse.y - player.y, mouse.x - player.x)),
+                        y: Math.sin(Math.atan2(mouse.y - player.y, mouse.x - player.x))
+                    };
+                    player.chargeTime = 0;
+                    player.chargeDuration = 500; // milliseconds
+                    
+                    createAbilityEffect(player.x, player.y, 'bull');
+                }
+            },
+            jessie: {
+                name: "Deploy Turret",
+                key: "q",
+                cooldown: 10000,
+                description: "Deploys a turret that automatically shoots at enemies",
+                execute: function() {
+                    // Create a turret at player position
+                    turrets.push({
+                        x: player.x,
+                        y: player.y,
+                        width: 30,
+                        height: 30,
+                        color: '#9b59b6',
+                        health: 100,
+                        lastShot: 0,
+                        shootCooldown: 1000
+                    });
+                    createAbilityEffect(player.x, player.y, 'jessie');
+                }
+            },
+            brock: {
+                name: "Rocket Barrage",
+                key: "q",
+                cooldown: 7000,
+                description: "Fires a barrage of rockets in a wide arc",
+                execute: function() {
+                    // Create multiple rockets in an arc
+                    for (let i = -3; i <= 3; i++) {
+                        const angle = Math.atan2(mouse.y - player.y, mouse.x - player.x) + (i * 0.15);
+                        bullets.push({
+                            x: player.x,
+                            y: player.y,
+                            dx: Math.cos(angle) * 8,
+                            dy: Math.sin(angle) * 8,
+                            color: '#f39c12',
+                            damage: 20,
+                            isPlayer: true,
+                            size: 10,
+                            trail: true
+                        });
+                    }
+                    createAbilityEffect(player.x, player.y, 'brock');
+                }
+            },
+            spike: {
+                name: "Spike Storm",
+                key: "q",
+                cooldown: 8000,
+                description: "Throws spiky balls in all directions",
+                execute: function() {
+                    // Create spikes in all directions
+                    for (let i = 0; i < 12; i++) {
+                        const angle = (i / 12) * Math.PI * 2;
+                        bullets.push({
+                            x: player.x,
+                            y: player.y,
+                            dx: Math.cos(angle) * 10,
+                            dy: Math.sin(angle) * 10,
+                            color: '#27ae60',
+                            damage: 12,
+                            isPlayer: true,
+                            size: 6
+                        });
+                    }
+                    createAbilityEffect(player.x, player.y, 'spike');
+                }
+            }
+        };
+
+        // DOM Elements
+        const screens = {
+            home: document.getElementById('home-screen'),
+            characters: document.getElementById('characters-screen'),
+            shop: document.getElementById('shop-screen'),
+            game: document.getElementById('game-screen')
+        };
+
+        const buttons = {
+            start: document.getElementById('start-btn'),
+            characters: document.getElementById('characters-btn'),
+            shop: document.getElementById('shop-btn'),
+            charactersBack: document.getElementById('characters-back'),
+            shopBack: document.getElementById('shop-back'),
+            pause: document.getElementById('pause-btn'),
+            quit: document.getElementById('quit-btn')
+        };
+
+        const characterCards = document.querySelectorAll('.character-card');
+        const buyButtons = document.querySelectorAll('.buy-btn');
+        const coinsDisplay = document.getElementById('coins-display');
+        const gemsDisplay = document.getElementById('gems-display');
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const aimLine = document.getElementById('aim-line');
+        const notification = document.getElementById('notification');
+        const abilityBtn = document.getElementById('ability-btn');
+        const abilityCooldown = document.getElementById('ability-cooldown');
+
+        // Switch screen function
+        function switchScreen(screen) {
+            // Hide all screens
+            Object.values(screens).forEach(screen => {
+                screen.classList.add('hidden');
+            });
+            
+            // Show the target screen
+            screens[screen].classList.remove('hidden');
+            gameState.currentScreen = screen;
+            
+            // Update shop buttons state
+            updateShopButtons();
+        }
+
+        // Event listeners for navigation
+        buttons.start.addEventListener('click', () => switchScreen('game'));
+        buttons.characters.addEventListener('click', () => switchScreen('characters'));
+        buttons.shop.addEventListener('click', () => switchScreen('shop'));
+        buttons.charactersBack.addEventListener('click', () => switchScreen('home'));
+        buttons.shopBack.addEventListener('click', () => switchScreen('home'));
+        buttons.quit.addEventListener('click', () => {
+            gameRunning = false;
+            switchScreen('home');
+        });
+
+        // Character selection
+        characterCards.forEach(card => {
+            card.addEventListener('click', () => {
+                // Remove selection from all cards
+                characterCards.forEach(c => c.classList.remove('selected'));
+                
+                // Add selection to clicked card
+                card.classList.add('selected');
+                
+                // Update selected character
+                gameState.selectedCharacter = card.dataset.character;
+                
+                // Update ability UI
+                updateAbilityUI();
+            });
+        });
+
+        // Shop functionality
+        function updateShopButtons() {
+            buyButtons.forEach(button => {
+                const price = parseInt(button.dataset.price);
+                const currency = button.dataset.currency;
+                
+                if ((currency === 'coins' && gameState.coins < price) || 
+                    (currency === 'gems' && gameState.gems < price)) {
+                    button.disabled = true;
+                } else {
+                    button.disabled = false;
+                }
+            });
+            
+            // Update currency displays
+            coinsDisplay.textContent = gameState.coins;
+            gemsDisplay.textContent = gameState.gems;
+        }
+
+        // Buy item function
+        function buyItem(item, price, currency) {
+            if ((currency === 'coins' && gameState.coins >= price) || 
+                (currency === 'gems' && gameState.gems >= price)) {
+                
+                // Deduct currency
+                if (currency === 'coins') {
+                    gameState.coins -= price;
+                } else {
+                    gameState.gems -= price;
+                }
+                
+                // Add item to inventory
+                gameState.ownedItems[item]++;
+                
+                // Show notification
+                showNotification(`Purchased ${item.replace('-', ' ')}!`);
+                
+                // Update shop buttons
+                updateShopButtons();
+                
+                return true;
+            }
+            return false;
+        }
+
+        // Show notification
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        // Add event listeners to buy buttons
+        buyButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const item = button.dataset.item;
+                const price = parseInt(button.dataset.price);
+                const currency = button.dataset.currency;
+                
+                buyItem(item, price, currency);
+            });
+        });
+
+        // Update ability UI
+        function updateAbilityUI() {
+            const ability = characterAbilities[gameState.selectedCharacter];
+            if (ability) {
+                abilityBtn.querySelector('.ability-name').textContent = ability.name;
+            }
+        }
+
+        // Game variables
+        let player = {
+            x: canvas.width / 2,
+            y: canvas.height / 2,
+            width: 40,
+            height: 40,
+            speed: 5,
+            color: '#e94560',
+            health: 100,
+            lastShot: 0,
+            shootCooldown: 300, // milliseconds
+            abilityCooldown: 0,
+            charging: false,
+            chargeSpeed: 0,
+            chargeDirection: { x: 0, y: 0 },
+            chargeTime: 0,
+            chargeDuration: 0
+        };
+
+        let bots = [];
+        let bullets = [];
+        let turrets = [];
+        let abilityEffects = [];
+        let gameRunning = false;
+        let keys = {};
+        let mouse = {
+            x: 0,
+            y: 0,
+            down: false
+        };
+
+        // Bot patterns
+        const botPatterns = {
+            aggressive: { moveSpeed: 3, shootRate: 0.05, chaseDistance: 300 },
+            defensive: { moveSpeed: 2, shootRate: 0.02, chaseDistance: 200 },
+            random: { moveSpeed: 2.5, shootRate: 0.03, chaseDistance: 250 }
+        };
+
+        // Initialize game
+        function initGame() {
+            player.x = canvas.width / 2;
+            player.y = canvas.height / 2;
+            player.health = 100;
+            player.abilityCooldown = 0;
+            player.charging = false;
+            
+            // Create bots
+            bots = [];
+            for (let i = 0; i < 5; i++) {
+                const pattern = Object.keys(botPatterns)[Math.floor(Math.random() * Object.keys(botPatterns).length)];
+                bots.push({
+                    x: Math.random() * (canvas.width - 40),
+                    y: Math.random() * (canvas.height - 40),
+                    width: 40,
+                    height: 40,
+                    color: '#533483',
+                    health: 100,
+                    pattern: pattern,
+                    ...botPatterns[pattern]
+                });
+            }
+            
+            bullets = [];
+            turrets = [];
+            abilityEffects = [];
+            gameRunning = true;
+            
+            // Update ability UI
+            updateAbilityUI();
+            
+            // Start game loop
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Game loop
+        function gameLoop() {
+            if (!gameRunning) return;
+            
+            // Clear canvas
+            ctx.fillStyle = '#0a0a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw game objects
+            drawPlayer();
+            drawBots();
+            drawBullets();
+            drawTurrets();
+            drawAbilityEffects();
+            drawUI();
+            
+            // Update game state
+            updatePlayer();
+            updateBots();
+            updateBullets();
+            updateTurrets();
+            updateAbilityEffects();
+            updateAbilityCooldown();
+            
+            // Draw aiming line if mouse is down
+            if (mouse.down) {
+                drawAimingLine();
+            }
+            
+            // Continue game loop
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Draw player
+        function drawPlayer() {
+            // Draw player with different color if charging
+            if (player.charging) {
+                ctx.fillStyle = '#ffcc00';
+            } else {
+                ctx.fillStyle = player.color;
+            }
+            
+            ctx.fillRect(player.x - player.width/2, player.y - player.height/2, player.width, player.height);
+            
+            // Draw health bar
+            ctx.fillStyle = 'red';
+            ctx.fillRect(player.x - player.width/2, player.y - player.height/2 - 10, player.width, 5);
+            ctx.fillStyle = 'green';
+            ctx.fillRect(player.x - player.width/2, player.y - player.height/2 - 10, player.width * (player.health / 100), 5);
+        }
+
+        // Draw bots
+        function drawBots() {
+            bots.forEach(bot => {
+                ctx.fillStyle = bot.color;
+                ctx.fillRect(bot.x - bot.width/2, bot.y - bot.height/2, bot.width, bot.height);
+                
+                // Draw health bar
+                ctx.fillStyle = 'red';
+                ctx.fillRect(bot.x - bot.width/2, bot.y - bot.height/2 - 10, bot.width, 5);
+                ctx.fillStyle = 'green';
+                ctx.fillRect(bot.x - bot.width/2, bot.y - bot.height/2 - 10, bot.width * (bot.health / 100), 5);
+                
+                // Draw pattern indicator
+                ctx.fillStyle = 'white';
+                ctx.font = '10px Arial';
+                ctx.fillText(bot.pattern.charAt(0).toUpperCase(), bot.x - 5, bot.y + 5);
+            });
+        }
+
+        // Draw bullets
+        function drawBullets() {
+            bullets.forEach(bullet => {
+                ctx.fillStyle = bullet.color;
+                
+                // Draw trail for certain bullets
+                if (bullet.trail) {
+                    ctx.shadowColor = bullet.color;
+                    ctx.shadowBlur = 10;
+                }
+                
+                ctx.beginPath();
+                ctx.arc(bullet.x, bullet.y, bullet.size || 5, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Reset shadow
+                ctx.shadowBlur = 0;
+            });
+        }
+
+        // Draw turrets
+        function drawTurrets() {
+            turrets.forEach(turret => {
+                ctx.fillStyle = turret.color;
+                ctx.fillRect(turret.x - turret.width/2, turret.y - turret.height/2, turret.width, turret.height);
+                
+                // Draw health bar
+                ctx.fillStyle = 'red';
+                ctx.fillRect(turret.x - turret.width/2, turret.y - turret.height/2 - 10, turret.width, 5);
+                ctx.fillStyle = 'green';
+                ctx.fillRect(turret.x - turret.width/2, turret.y - turret.height/2 - 10, turret.width * (turret.health / 100), 5);
+            });
+        }
+
+        // Draw ability effects
+        function drawAbilityEffects() {
+            abilityEffects.forEach(effect => {
+                ctx.globalAlpha = effect.alpha;
+                ctx.fillStyle = effect.color;
+                
+                if (effect.type === 'circle') {
+                    ctx.beginPath();
+                    ctx.arc(effect.x, effect.y, effect.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (effect.type === 'ring') {
+                    ctx.beginPath();
+                    ctx.arc(effect.x, effect.y, effect.radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = effect.color;
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+                
+                ctx.globalAlpha = 1;
+            });
+        }
+
+        // Draw UI
+        function drawUI() {
+            ctx.fillStyle = 'white';
+            ctx.font = '16px Arial';
+            ctx.fillText(`Health: ${player.health}`, 10, 30);
+            ctx.fillText(`Bots: ${bots.length}`, 10, 50);
+            ctx.fillText(`Character: ${gameState.selectedCharacter}`, 10, 70);
+            
+            // Draw ability cooldown
+            if (player.abilityCooldown > 0) {
+                const cooldownPercent = (player.abilityCooldown / characterAbilities[gameState.selectedCharacter].cooldown) * 100;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.fillText(`Ability: ${(player.abilityCooldown / 1000).toFixed(1)}s`, 10, 90);
+            } else {
+                ctx.fillStyle = '#00ff00';
+                ctx.fillText(`Ability: READY`, 10, 90);
+            }
+        }
+
+        // Draw aiming line
+        function drawAimingLine() {
+            const dx = mouse.x - player.x;
+            const dy = mouse.y - player.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            const angle = Math.atan2(dy, dx);
+            
+            // Draw line from player to mouse
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(player.x, player.y);
+            ctx.lineTo(player.x + Math.cos(angle) * Math.min(distance, 200), 
+                       player.y + Math.sin(angle) * Math.min(distance, 200));
+            ctx.stroke();
+        }
+
+        // Create ability effect
+        function createAbilityEffect(x, y, character) {
+            let effect = {
+                x: x,
+                y: y,
+                alpha: 1,
+                duration: 500
+            };
+            
+            switch(character) {
+                case 'shelly':
+                    effect.type = 'cone';
+                    effect.color = '#ff6b95';
+                    effect.radius = 50;
+                    break;
+                case 'colt':
+                    effect.type = 'ring';
+                    effect.color = '#2ecc71';
+                    effect.radius = 40;
+                    break;
+                case 'bull':
+                    effect.type = 'circle';
+                    effect.color = '#ffcc00';
+                    effect.radius = 60;
+                    break;
+                case 'jessie':
+                    effect.type = 'ring';
+                    effect.color = '#9b59b6';
+                    effect.radius = 30;
+                    break;
+                case 'brock':
+                    effect.type = 'circle';
+                    effect.color = '#f39c12';
+                    effect.radius = 70;
+                    break;
+                case 'spike':
+                    effect.type = 'ring';
+                    effect.color = '#27ae60';
+                    effect.radius = 80;
+                    break;
+            }
+            
+            abilityEffects.push(effect);
+        }
+
+        // Update player position based on keys
+        function updatePlayer() {
+            // Handle charging state
+            if (player.charging) {
+                player.x += player.chargeDirection.x * player.chargeSpeed;
+                player.y += player.chargeDirection.y * player.chargeSpeed;
+                player.chargeTime += 16; // Assuming 60fps
+                
+                // Check collision with bots during charge
+                bots.forEach(bot => {
+                    const dx = player.x - bot.x;
+                    const dy = player.y - bot.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < (player.width/2 + bot.width/2)) {
+                        bot.health -= 25;
+                        
+                        // Push bot away
+                        const pushForce = 10;
+                        bot.x -= player.chargeDirection.x * pushForce;
+                        bot.y -= player.chargeDirection.y * pushForce;
+                        
+                        if (bot.health <= 0) {
+                            const index = bots.indexOf(bot);
+                            if (index > -1) {
+                                bots.splice(index, 1);
+                            }
+                        }
+                    }
+                });
+                
+                // Stop charging after duration
+                if (player.chargeTime >= player.chargeDuration) {
+                    player.charging = false;
+                }
+                
+                // Keep player in bounds
+                player.x = Math.max(player.width/2, Math.min(canvas.width - player.width/2, player.x));
+                player.y = Math.max(player.height/2, Math.min(canvas.height - player.height/2, player.y));
+                
+                return; // Skip normal movement during charge
+            }
+            
+            // Normal movement
+            if (keys['ArrowUp'] || keys['w']) player.y -= player.speed;
+            if (keys['ArrowDown'] || keys['s']) player.y += player.speed;
+            if (keys['ArrowLeft'] || keys['a']) player.x -= player.speed;
+            if (keys['ArrowRight'] || keys['d']) player.x += player.speed;
+            
+            // Keep player in bounds
+            player.x = Math.max(player.width/2, Math.min(canvas.width - player.width/2, player.x));
+            player.y = Math.max(player.height/2, Math.min(canvas.height - player.height/2, player.y));
+            
+            // Shooting with mouse
+            if (mouse.down && Date.now() - player.lastShot > player.shootCooldown) {
+                const dx = mouse.x - player.x;
+                const dy = mouse.y - player.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const angle = Math.atan2(dy, dx);
+                
+                // Normalize direction vector
+                const normalizedDx = dx / distance;
+                const normalizedDy = dy / distance;
+                
+                // Shoot in the direction of the mouse
+                bullets.push({
+                    x: player.x,
+                    y: player.y,
+                    dx: normalizedDx * 10,
+                    dy: normalizedDy * 10,
+                    color: '#e94560',
+                    damage: 10,
+                    isPlayer: true
+                });
+                
+                player.lastShot = Date.now();
+            }
+            
+            // Ability activation
+            if ((keys['q'] || keys['Q']) && player.abilityCooldown <= 0) {
+                const ability = characterAbilities[gameState.selectedCharacter];
+                if (ability) {
+                    ability.execute();
+                    player.abilityCooldown = ability.cooldown;
+                    abilityCooldown.classList.add('active');
+                    abilityCooldown.textContent = Math.ceil(ability.cooldown / 1000);
+                    
+                    // Reset Q key state
+                    keys['q'] = false;
+                    keys['Q'] = false;
+                }
+            }
+        }
+
+        // Update ability cooldown
+        function updateAbilityCooldown() {
+            if (player.abilityCooldown > 0) {
+                player.abilityCooldown -= 16; // Assuming 60fps
+                
+                // Update cooldown display
+                const ability = characterAbilities[gameState.selectedCharacter];
+                if (ability) {
+                    const remaining = Math.ceil(player.abilityCooldown / 1000);
+                    abilityCooldown.textContent = remaining > 0 ? remaining : '';
+                    
+                    if (player.abilityCooldown <= 0) {
+                        abilityCooldown.classList.remove('active');
+                    }
+                }
+            }
+        }
+
+        // Update bots
+        function updateBots() {
+            bots.forEach(bot => {
+                // Calculate distance to player
+                const dx = player.x - bot.x;
+                const dy = player.y - bot.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                
+                // Different behavior based on pattern
+                if (distance < bot.chaseDistance) {
+                    // Move toward player
+                    bot.x += (dx / distance) * bot.moveSpeed;
+                    bot.y += (dy / distance) * bot.moveSpeed;
+                    
+                    // Shoot at player randomly
+                    if (Math.random() < bot.shootRate) {
+                        bullets.push({
+                            x: bot.x,
+                            y: bot.y,
+                            dx: (dx / distance) * 7,
+                            dy: (dy / distance) * 7,
+                            color: '#533483',
+                            damage: 5,
+                            isPlayer: false
+                        });
+                    }
+                } else {
+                    // Random movement
+                    bot.x += (Math.random() - 0.5) * bot.moveSpeed;
+                    bot.y += (Math.random() - 0.5) * bot.moveSpeed;
+                }
+                
+                // Keep bot in bounds
+                bot.x = Math.max(bot.width/2, Math.min(canvas.width - bot.width/2, bot.x));
+                bot.y = Math.max(bot.height/2, Math.min(canvas.height - bot.height/2, bot.y));
+            });
+        }
+
+        // Update bullets
+        function updateBullets() {
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const bullet = bullets[i];
+                
+                // Move bullet
+                bullet.x += bullet.dx;
+                bullet.y += bullet.dy;
+                
+                // Remove if out of bounds
+                if (bullet.x < 0 || bullet.x > canvas.width || bullet.y < 0 || bullet.y > canvas.height) {
+                    bullets.splice(i, 1);
+                    continue;
+                }
+                
+                // Check collision with player
+                if (!bullet.isPlayer) {
+                    const dx = bullet.x - player.x;
+                    const dy = bullet.y - player.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < player.width/2 + (bullet.size || 5)) {
+                        player.health -= bullet.damage;
+                        bullets.splice(i, 1);
+                        
+                        if (player.health <= 0) {
+                            gameRunning = false;
+                            alert('Game Over! You were defeated.');
+                            switchScreen('home');
+                        }
+                        continue;
+                    }
+                }
+                
+                // Check collision with bots
+                if (bullet.isPlayer) {
+                    for (let j = bots.length - 1; j >= 0; j--) {
+                        const bot = bots[j];
+                        const dx = bullet.x - bot.x;
+                        const dy = bullet.y - bot.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < bot.width/2 + (bullet.size || 5)) {
+                            bot.health -= bullet.damage;
+                            bullets.splice(i, 1);
+                            
+                            if (bot.health <= 0) {
+                                bots.splice(j, 1);
+                                
+                                // Check win condition
+                                if (bots.length === 0) {
+                                    gameRunning = false;
+                                    alert('You Win! All bots defeated.');
+                                    switchScreen('home');
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+                
+                // Check collision with turrets (for enemy bullets)
+                if (!bullet.isPlayer) {
+                    for (let j = turrets.length - 1; j >= 0; j--) {
+                        const turret = turrets[j];
+                        const dx = bullet.x - turret.x;
+                        const dy = bullet.y - turret.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < turret.width/2 + (bullet.size || 5)) {
+                            turret.health -= bullet.damage;
+                            bullets.splice(i, 1);
+                            
+                            if (turret.health <= 0) {
+                                turrets.splice(j, 1);
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Update turrets
+        function updateTurrets() {
+            for (let i = turrets.length - 1; i >= 0; i--) {
+                const turret = turrets[i];
+                
+                // Find closest bot
+                let closestBot = null;
+                let closestDistance = Infinity;
+                
+                bots.forEach(bot => {
+                    const dx = bot.x - turret.x;
+                    const dy = bot.y - turret.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < closestDistance) {
+                        closestDistance = distance;
+                        closestBot = bot;
+                    }
+                });
+                
+                // Shoot at closest bot
+                if (closestBot && closestDistance < 300 && Date.now() - turret.lastShot > turret.shootCooldown) {
+                    const dx = closestBot.x - turret.x;
+                    const dy = closestBot.y - turret.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    bullets.push({
+                        x: turret.x,
+                        y: turret.y,
+                        dx: (dx / distance) * 8,
+                        dy: (dy / distance) * 8,
+                        color: '#9b59b6',
+                        damage: 8,
+                        isPlayer: true
+                    });
+                    
+                    turret.lastShot = Date.now();
+                }
+            }
+        }
+
+        // Update ability effects
+        function updateAbilityEffects() {
+            for (let i = abilityEffects.length - 1; i >= 0; i--) {
+                const effect = abilityEffects[i];
+                effect.duration -= 16;
+                effect.alpha = effect.duration / 500;
+                
+                if (effect.duration <= 0) {
+                    abilityEffects.splice(i, 1);
+                }
+            }
+        }
+
+        // Keyboard event listeners
+        window.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Mouse event listeners
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.button === 0) { // Left mouse button
+                mouse.down = true;
+            }
+        });
+
+        canvas.addEventListener('mouseup', (e) => {
+            if (e.button === 0) { // Left mouse button
+                mouse.down = false;
+            }
+        });
+
+        // Initialize game when starting
+        buttons.start.addEventListener('click', () => {
+            setTimeout(initGame, 100);
+        });
+
+        // Select Shelly by default
+        document.querySelector('.character-card[data-character="shelly"]').classList.add('selected');
+        
+        // Initialize shop buttons
+        updateShopButtons();
+        updateAbilityUI();
+    </script>
+</body>
+</html>
